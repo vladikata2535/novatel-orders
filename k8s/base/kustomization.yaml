@@ -13,3 +13,4 @@ resources:
   - provisioning-service
   - notification-service
   - api-gateway
+  - web

@@ -13,6 +13,8 @@ images:
     newTag: local
   - name: novatel/api-gateway
     newTag: local
+  - name: novatel/web
+    newTag: local
 patches:
   - target:
       kind: Deployment

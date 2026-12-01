@@ -3,7 +3,7 @@ set -euo pipefail
 
 CLUSTER_NAME="${CLUSTER_NAME:-novatel}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SERVICES=(order-service billing-service provisioning-service notification-service api-gateway)
+SERVICES=(order-service billing-service provisioning-service notification-service api-gateway web)
 
 for tool in docker kind kubectl; do
   if ! command -v "${tool}" > /dev/null; then
@@ -38,4 +38,5 @@ done
 
 kubectl -n novatel get pods
 echo
+echo "Web app:     http://localhost:30000"
 echo "API gateway: http://localhost:30080"
