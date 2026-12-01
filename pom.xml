@@ -17,6 +17,10 @@
     <packaging>pom</packaging>
     <name>novatel-orders</name>
 
+    <modules>
+        <module>common-events</module>
+    </modules>
+
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
