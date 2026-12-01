@@ -55,6 +55,7 @@ export function useEventStream<T>({
           setMode('polling');
           return;
         }
+        setMode('connecting');
         retryTimer = setTimeout(connect, retryDelayMs * failures);
       });
     };
