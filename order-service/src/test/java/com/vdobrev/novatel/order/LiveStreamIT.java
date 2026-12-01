@@ -40,8 +40,10 @@ class LiveStreamIT extends IntegrationTest {
     private KafkaListenerEndpointRegistry listenerRegistry;
 
     @BeforeEach
-    void waitUntilEveryListenerOwnsItsPartitions() {
+    void waitUntilTheLiveListenerOwnsItsPartitions() {
         await().atMost(Duration.ofSeconds(30)).until(() -> listenerRegistry.getAllListenerContainers().stream()
+                .filter(container -> container.getGroupId() != null
+                        && container.getGroupId().startsWith("order-service-live-"))
                 .allMatch(container -> container.getAssignedPartitions() != null
                         && !container.getAssignedPartitions().isEmpty()));
     }
