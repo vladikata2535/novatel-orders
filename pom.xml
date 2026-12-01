@@ -23,6 +23,7 @@
         <module>billing-service</module>
         <module>provisioning-service</module>
         <module>notification-service</module>
+        <module>api-gateway</module>
     </modules>
 
     <properties>
