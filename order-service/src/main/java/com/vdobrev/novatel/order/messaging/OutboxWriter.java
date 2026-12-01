@@ -29,7 +29,7 @@ public class OutboxWriter {
                 Topics.ORDERS,
                 event.type(),
                 toJson(event),
-                null,
+                CorrelationContext.current(),
                 event.occurredAt()));
     }
 
