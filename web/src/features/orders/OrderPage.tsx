@@ -1,12 +1,15 @@
 import { Skeleton, Stack } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { ApiError } from '../../api/http';
 import { notificationsApi } from '../../api/notificationsApi';
 import { ordersApi } from '../../api/ordersApi';
 import { queryKeys } from '../../api/queryKeys';
 import { EmptyState, ErrorState } from '../../components/States';
-import { FINAL_STATUSES } from '../../types/order';
+import { StreamIndicator } from '../../components/StreamIndicator';
+import { useEventStream } from '../../hooks/useEventStream';
+import { FINAL_STATUSES, type OrderDetails } from '../../types/order';
 import { NotificationsCard } from './NotificationsCard';
 import { OrderDetailsView } from './OrderDetailsView';
 
@@ -14,23 +17,36 @@ const POLL_INTERVAL_MS = 3_000;
 
 export function OrderPage() {
   const { orderId = '' } = useParams();
+  const queryClient = useQueryClient();
+
+  const cached = queryClient.getQueryData<OrderDetails>(queryKeys.order(orderId));
+  const streaming = !cached || !FINAL_STATUSES.includes(cached.status);
+  const onSnapshot = useCallback(
+    (snapshot: OrderDetails) => queryClient.setQueryData(queryKeys.order(orderId), snapshot),
+    [queryClient, orderId],
+  );
+  const mode = useEventStream<OrderDetails>({
+    url: ordersApi.orderStreamUrl(orderId),
+    eventName: 'order',
+    onMessage: onSnapshot,
+    enabled: streaming,
+  });
 
   const order = useQuery({
     queryKey: queryKeys.order(orderId),
     queryFn: () => ordersApi.details(orderId),
     refetchInterval: (query) =>
-      query.state.data && FINAL_STATUSES.includes(query.state.data.status)
-        ? false
-        : POLL_INTERVAL_MS,
+      mode === 'polling' && !(query.state.data && FINAL_STATUSES.includes(query.state.data.status))
+        ? POLL_INTERVAL_MS
+        : false,
   });
 
   const finished = order.data ? FINAL_STATUSES.includes(order.data.status) : false;
   const notifications = useQuery({
     queryKey: queryKeys.notifications(orderId),
     queryFn: () => notificationsApi.forOrder(orderId),
-    enabled: Boolean(order.data),
-    refetchInterval: (query) =>
-      finished && (query.state.data?.length ?? 0) > 0 ? false : POLL_INTERVAL_MS,
+    enabled: finished,
+    refetchInterval: (query) => ((query.state.data?.length ?? 0) > 0 ? false : POLL_INTERVAL_MS),
   });
 
   if (order.isPending) {
@@ -50,9 +66,12 @@ export function OrderPage() {
   }
 
   return (
-    <OrderDetailsView order={order.data}>
+    <OrderDetailsView
+      order={order.data}
+      streamIndicator={finished ? undefined : <StreamIndicator mode={mode} />}
+    >
       <NotificationsCard
-        notifications={notifications.data}
+        notifications={finished ? notifications.data : []}
         isError={notifications.isError}
         onRetry={() => void notifications.refetch()}
       />
