@@ -25,11 +25,21 @@ order_ids=()
 expected=()
 labels=()
 
+echo "Waiting for ${BASE_URL} to accept requests"
+ready_deadline=$((SECONDS + TIMEOUT_SECONDS))
+until curl -sf "${BASE_URL}/api/v1/plans" > /dev/null; do
+  if [[ ${SECONDS} -ge ${ready_deadline} ]]; then
+    echo "${BASE_URL} did not answer within ${TIMEOUT_SECONDS}s" >&2
+    exit 1
+  fi
+  sleep 2
+done
+
 echo "Placing ${#orders[@]} orders through ${BASE_URL}"
 for order in "${orders[@]}"; do
   read -r customer plan phone outcome <<< "${order}"
   body=$(printf '{"customerId":"%s","planCode":"%s","phoneNumber":"%s"}' "${customer}" "${plan}" "${phone}")
-  response=$(curl -sf -X POST "${BASE_URL}/api/v1/orders" \
+  response=$(curl -sS --fail-with-body -X POST "${BASE_URL}/api/v1/orders" \
     -H "Content-Type: application/json" \
     -H "X-Correlation-Id: demo-${customer}" \
     -d "${body}")
