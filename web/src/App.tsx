@@ -1,14 +1,16 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { NotFound } from './components/NotFound';
+import { NewOrderPage } from './features/orders/NewOrderPage';
 import { OrdersPage } from './features/orders/OrdersPage';
 
 export function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/orders" replace />} />
+        <Route index element={<Navigate to="/orders/new" replace />} />
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/new" element={<NewOrderPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
