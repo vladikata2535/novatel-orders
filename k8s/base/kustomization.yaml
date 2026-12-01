@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: novatel
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: novatel-orders
+resources:
+  - namespace.yaml
+  - kafka
+  - postgres
+  - order-service
+  - billing-service
+  - provisioning-service
+  - notification-service
+  - api-gateway

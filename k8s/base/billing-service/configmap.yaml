@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: billing-service-config
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/billing
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
