@@ -22,6 +22,7 @@
         <module>order-service</module>
         <module>billing-service</module>
         <module>provisioning-service</module>
+        <module>notification-service</module>
     </modules>
 
     <properties>
