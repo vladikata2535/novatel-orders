@@ -1,5 +1,6 @@
 package com.vdobrev.novatel.provisioning.config;
 
+import java.util.Random;
 import java.util.random.RandomGenerator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +10,6 @@ class RandomConfig {
 
     @Bean
     RandomGenerator randomGenerator() {
-        return RandomGenerator.getDefault();
+        return new Random();
     }
 }
