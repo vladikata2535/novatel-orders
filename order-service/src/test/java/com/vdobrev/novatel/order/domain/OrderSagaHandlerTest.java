@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -12,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.vdobrev.novatel.events.ActivationFailed;
 import com.vdobrev.novatel.events.EventIds;
 import com.vdobrev.novatel.events.OrderEvent;
+import com.vdobrev.novatel.events.OrderStatusChanged;
 import com.vdobrev.novatel.events.PaymentCompleted;
 import com.vdobrev.novatel.events.RefundRequested;
 import com.vdobrev.novatel.events.ServiceActivated;
@@ -50,7 +52,8 @@ class OrderSagaHandlerTest {
 
         assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
         verify(timeline).record(event);
-        verifyNoInteractions(outboxWriter);
+        verify(outboxWriter).append(new OrderStatusChanged(
+                EventIds.derivedFrom(event.eventId(), OrderStatusChanged.class), order.getId(), NOW, "PENDING", "PAID"));
     }
 
     @Test
@@ -66,7 +69,7 @@ class OrderSagaHandlerTest {
     }
 
     @Test
-    void activationFailureAfterPaymentRequestsARefund() {
+    void activationFailureAfterPaymentRequestsARefundAndAnnouncesTheNewStatus() {
         order.moveTo(OrderStatus.PAID, NOW.minusSeconds(3));
         var event = new ActivationFailed(UUID.randomUUID(), order.getId(), NOW, "0888123456", "NETWORK_TIMEOUT");
         givenNewEvent(event.eventId());
@@ -74,11 +77,13 @@ class OrderSagaHandlerTest {
         handler.handle(event);
 
         assertThat(order.getStatus()).isEqualTo(OrderStatus.FAILED);
-        var refund = ArgumentCaptor.forClass(OrderEvent.class);
-        verify(outboxWriter).append(refund.capture());
-        assertThat(refund.getValue()).isEqualTo(new RefundRequested(
-                EventIds.derivedFrom(event.eventId(), RefundRequested.class), order.getId(), NOW, "NETWORK_TIMEOUT"));
-        verify(timeline).record(refund.getValue());
+        var published = ArgumentCaptor.forClass(OrderEvent.class);
+        verify(outboxWriter, times(2)).append(published.capture());
+        var refund = new RefundRequested(
+                EventIds.derivedFrom(event.eventId(), RefundRequested.class), order.getId(), NOW, "NETWORK_TIMEOUT");
+        assertThat(published.getAllValues()).containsExactly(refund, new OrderStatusChanged(
+                EventIds.derivedFrom(event.eventId(), OrderStatusChanged.class), order.getId(), NOW, "PAID", "FAILED"));
+        verify(timeline).record(refund);
     }
 
     @Test

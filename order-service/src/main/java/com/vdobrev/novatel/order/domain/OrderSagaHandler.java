@@ -4,6 +4,7 @@ import com.vdobrev.novatel.events.ActivationFailed;
 import com.vdobrev.novatel.events.EventIds;
 import com.vdobrev.novatel.events.NovatelEvent;
 import com.vdobrev.novatel.events.OrderEvent;
+import com.vdobrev.novatel.events.OrderStatusChanged;
 import com.vdobrev.novatel.events.PaymentCompleted;
 import com.vdobrev.novatel.events.PaymentFailed;
 import com.vdobrev.novatel.events.PaymentRefunded;
@@ -61,6 +62,12 @@ public class OrderSagaHandler {
             timeline.record(refund);
             outboxWriter.append(refund);
         }
+        outboxWriter.append(new OrderStatusChanged(
+                EventIds.derivedFrom(event.eventId(), OrderStatusChanged.class),
+                order.getId(),
+                now,
+                previous.name(),
+                target.name()));
     }
 
     private static OrderStatus targetStatus(NovatelEvent event) {

@@ -5,6 +5,7 @@ import com.vdobrev.novatel.order.messaging.EventJson;
 import com.vdobrev.novatel.order.persistence.TimelineRepository;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,13 @@ public class OrderTimeline {
     @Transactional(readOnly = true)
     public List<NovatelEvent> of(UUID orderId) {
         return timeline.findByOrderIdOrderByOccurredAtAscIdAsc(orderId).stream()
+                .map(entry -> eventJson.read(entry.getPayload()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<NovatelEvent> recent(int limit) {
+        return timeline.findAllByOrderByOccurredAtDescIdDesc(Limit.of(limit)).stream()
                 .map(entry -> eventJson.read(entry.getPayload()))
                 .toList();
     }
