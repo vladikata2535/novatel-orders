@@ -29,7 +29,8 @@ final class OrderResponses {
             OrderStatus status,
             Instant createdAt,
             Instant updatedAt,
-            List<StatusChange> statusHistory
+            List<StatusChange> statusHistory,
+            List<EventView> timeline
     ) {
     }
 
@@ -50,7 +51,7 @@ final class OrderResponses {
     record PageView<T>(List<T> content, int page, int size, long totalElements, int totalPages) {
     }
 
-    static OrderDetails details(Order order) {
+    static OrderDetails details(Order order, List<EventView> timeline) {
         return new OrderDetails(
                 order.getId(),
                 order.getCustomerId(),
@@ -62,7 +63,8 @@ final class OrderResponses {
                 order.getUpdatedAt(),
                 order.getStatusHistory().stream()
                         .map(change -> new StatusChange(change.getStatus(), change.getChangedAt()))
-                        .toList());
+                        .toList(),
+                timeline);
     }
 
     static PageView<OrderSummary> page(Page<Order> orders) {

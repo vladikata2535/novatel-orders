@@ -1,7 +1,5 @@
 package com.vdobrev.novatel.order.messaging;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vdobrev.novatel.events.OrderEvent;
 import com.vdobrev.novatel.events.Topics;
 import com.vdobrev.novatel.order.persistence.OutboxMessage;
@@ -14,11 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class OutboxWriter {
 
     private final OutboxRepository outbox;
-    private final ObjectMapper objectMapper;
+    private final EventJson eventJson;
 
-    OutboxWriter(OutboxRepository outbox, ObjectMapper objectMapper) {
+    OutboxWriter(OutboxRepository outbox, EventJson eventJson) {
         this.outbox = outbox;
-        this.objectMapper = objectMapper;
+        this.eventJson = eventJson;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -28,16 +26,8 @@ public class OutboxWriter {
                 event.orderId(),
                 Topics.ORDERS,
                 event.type(),
-                toJson(event),
+                eventJson.write(event),
                 CorrelationContext.current(),
                 event.occurredAt()));
-    }
-
-    private String toJson(OrderEvent event) {
-        try {
-            return objectMapper.writeValueAsString(event);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Cannot serialize " + event.type(), e);
-        }
     }
 }

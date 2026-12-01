@@ -6,6 +6,7 @@ import com.vdobrev.novatel.order.api.OrderResponses.OrderSummary;
 import com.vdobrev.novatel.order.api.OrderResponses.PageView;
 import com.vdobrev.novatel.order.domain.OrderService;
 import com.vdobrev.novatel.order.domain.OrderStatus;
+import com.vdobrev.novatel.order.domain.OrderTimeline;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -27,9 +28,13 @@ import org.springframework.web.bind.annotation.RestController;
 class OrderController {
 
     private final OrderService orderService;
+    private final OrderTimeline timeline;
+    private final EventViews eventViews;
 
-    OrderController(OrderService orderService) {
+    OrderController(OrderService orderService, OrderTimeline timeline, EventViews eventViews) {
         this.orderService = orderService;
+        this.timeline = timeline;
+        this.eventViews = eventViews;
     }
 
     @PostMapping
@@ -42,7 +47,8 @@ class OrderController {
 
     @GetMapping("/{orderId}")
     OrderDetails get(@PathVariable UUID orderId) {
-        return OrderResponses.details(orderService.find(orderId));
+        var order = orderService.find(orderId);
+        return OrderResponses.details(order, timeline.of(orderId).stream().map(eventViews::of).toList());
     }
 
     @GetMapping

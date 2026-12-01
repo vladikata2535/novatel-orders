@@ -37,9 +37,19 @@ class EventJsonTest {
         for (var event : events) {
             var json = objectMapper.writeValueAsString(event);
 
-            assertThat(json).contains("\"type\":\"" + event.type() + "\"");
+            assertThat(json).contains("\"type\":\"" + event.type() + "\"").doesNotContain("source");
             assertThat(objectMapper.readValue(json, NovatelEvent.class)).isEqualTo(event);
         }
+    }
+
+    @Test
+    void eachEventFamilyNamesTheServiceThatProducesIt() {
+        var orderId = UUID.randomUUID();
+
+        assertThat(new RefundRequested(UUID.randomUUID(), orderId, NOW, "X").source()).isEqualTo("order-service");
+        assertThat(new PaymentFailed(UUID.randomUUID(), orderId, NOW, "NT-100209", "X").source()).isEqualTo("billing-service");
+        assertThat(new ActivationFailed(UUID.randomUUID(), orderId, NOW, "0888123456", "X").source())
+                .isEqualTo("provisioning-service");
     }
 
     @Test

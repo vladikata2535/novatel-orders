@@ -19,6 +19,8 @@ public sealed interface NovatelEvent permits OrderEvent, PaymentEvent, Provision
 
     Instant occurredAt();
 
+    String source();
+
     default String type() {
         return getClass().getSimpleName();
     }

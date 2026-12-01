@@ -8,4 +8,9 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
         @JsonSubTypes.Type(value = PaymentRefunded.class, name = "PaymentRefunded")
 })
 public sealed interface PaymentEvent extends NovatelEvent permits PaymentCompleted, PaymentFailed, PaymentRefunded {
+
+    @Override
+    default String source() {
+        return "billing-service";
+    }
 }

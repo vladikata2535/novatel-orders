@@ -17,12 +17,15 @@ public class OrderService {
 
     private final OrderRepository orders;
     private final PlanRepository plans;
+    private final OrderTimeline timeline;
     private final OutboxWriter outboxWriter;
     private final Clock clock;
 
-    OrderService(OrderRepository orders, PlanRepository plans, OutboxWriter outboxWriter, Clock clock) {
+    OrderService(OrderRepository orders, PlanRepository plans, OrderTimeline timeline, OutboxWriter outboxWriter,
+                 Clock clock) {
         this.orders = orders;
         this.plans = plans;
+        this.timeline = timeline;
         this.outboxWriter = outboxWriter;
         this.clock = clock;
     }
@@ -32,14 +35,16 @@ public class OrderService {
         var plan = plans.findById(command.planCode())
                 .orElseThrow(() -> new UnknownPlanException(command.planCode()));
         var order = orders.save(Order.place(command.customerId(), plan, command.phoneNumber(), clock.instant()));
-        outboxWriter.append(new OrderCreated(
+        var created = new OrderCreated(
                 UUID.randomUUID(),
                 order.getId(),
                 order.getCreatedAt(),
                 order.getCustomerId(),
                 order.getPlanCode(),
                 order.getMonthlyPrice(),
-                order.getPhoneNumber()));
+                order.getPhoneNumber());
+        timeline.record(created);
+        outboxWriter.append(created);
         return order;
     }
 

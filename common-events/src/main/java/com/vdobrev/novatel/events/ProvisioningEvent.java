@@ -7,4 +7,9 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
         @JsonSubTypes.Type(value = ActivationFailed.class, name = "ActivationFailed")
 })
 public sealed interface ProvisioningEvent extends NovatelEvent permits ServiceActivated, ActivationFailed {
+
+    @Override
+    default String source() {
+        return "provisioning-service";
+    }
 }
