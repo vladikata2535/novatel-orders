@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+**/target
+**/node_modules
+web/dist
+docs
+k8s
+scripts
+*.md
