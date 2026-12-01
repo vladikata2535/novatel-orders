@@ -21,6 +21,7 @@
         <module>common-events</module>
         <module>order-service</module>
         <module>billing-service</module>
+        <module>provisioning-service</module>
     </modules>
 
     <properties>
