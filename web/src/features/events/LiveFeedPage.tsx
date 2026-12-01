@@ -103,7 +103,9 @@ export function LiveFeedPage() {
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         {formatDateTime(event.occurredAt)}
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>{humanize(event.eventType)}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                        {humanize(event.eventType)}
+                      </TableCell>
                       <TableCell>
                         <Chip
                           size="small"
