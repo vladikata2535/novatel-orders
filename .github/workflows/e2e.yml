@@ -49,5 +49,8 @@ jobs:
         if: failure()
         run: |
           kubectl -n novatel get pods -o wide
-          kubectl -n novatel describe pods
-          kubectl -n novatel logs -l app.kubernetes.io/part-of=novatel-orders --all-containers --tail=200
+          for deployment in order-service billing-service provisioning-service notification-service api-gateway; do
+            echo "::group::${deployment}"
+            kubectl -n novatel logs "deployment/${deployment}" --tail=300
+            echo "::endgroup::"
+          done
